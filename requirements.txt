@@ -1,0 +1,9 @@
+requests
+pandas
+beautifulsoup4
+python-dotenv
+flask
+colorama
+curl_cffi
+numpy
+google-generativeai

@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scannerchan 3.0 • Ultimate Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00ffd5;
+            --primary-glow: rgba(0, 255, 213, 0.4);
+            --secondary: #7000ff;
+            --secondary-glow: rgba(112, 0, 255, 0.4);
+            --bg-dark: #0a0a0a;
+            --surface: #111111;
+            --surface-hover: #1a1a1a;
+            --border: #333;
+            --text-main: #ffffff;
+            --text-dim: #888888;
+        }
+
+        * {
+            box-sizing: border-box;
+            outline: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(at 0% 0%, rgba(112, 0, 255, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(0, 255, 213, 0.15) 0px, transparent 50%);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            animation: fadeInDown 0.8s ease-out;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            letter-spacing: -2px;
+            background: linear-gradient(135deg, #fff 0%, #aaa 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            text-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .header .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-dim);
+            font-weight: 400;
+        }
+
+        /* Controls Section */
+        .controls-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.8s ease-out 0.2s backwards;
+        }
+
+        .controls-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            opacity: 0.5;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px 24px;
+            border-radius: 100px;
+            border: 1px solid var(--border);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #444;
+            transition: all 0.3s ease;
+        }
+
+        .status-dot.active {
+            background: var(--primary);
+            box-shadow: 0 0 15px var(--primary);
+            animation: pulse 2s infinite;
+        }
+
+        .status-text {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-dim);
+            transition: color 0.3s;
+        }
+
+        .status-dot.active+.status-text {
+            color: #fff;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            border: none;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #000;
+            box-shadow: 0 10px 20px -5px var(--primary-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px -5px var(--primary-glow);
+            filter: brightness(1.1);
+        }
+
+        .btn-danger {
+            background: rgba(255, 50, 50, 0.1);
+            color: #ff4d4d;
+            border: 1px solid rgba(255, 50, 50, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: rgba(255, 50, 50, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 12px 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .checkbox-wrapper:hover {
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        /* Terminal Logs */
+        .terminal {
+            background: #000;
+            border: 1px solid #333;
+            border-radius: 16px;
+            padding: 20px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.85rem;
+            height: 200px;
+            overflow-y: auto;
+            color: #bbb;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
+            animation: fadeInUp 0.8s ease-out 0.3s backwards;
+        }
+
+        .terminal::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .terminal::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+
+        .log-line {
+            padding: 2px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        /* Grid Layout */
+        .deals-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            animation: fadeInUp 0.8s ease-out 0.4s backwards;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .deals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .deal-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .deal-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .deal-card .content {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .deal-site {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .deal-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 15px;
+            color: #eee;
+            flex: 1;
+            display: -webkit-box;
+            line-clamp: 3;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .deal-footer {
+            margin-top: auto;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+        }
+
+        .deal-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .deal-link {
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .deal-link:hover {
+            background: #fff;
+            color: #000;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px;
+            color: var(--text-dim);
+            background: var(--surface);
+            border-radius: 16px;
+            border: 1px dashed var(--border);
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(0, 255, 213, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(0, 255, 213, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(0, 255, 213, 0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>Scannerchan 2.0</h1>
+            <p class="subtitle">Monitoramento de Ofertas de Usados - Modo Hardcore</p>
+        </div>
+
+        <div class="controls-card">
+            <div class="status-badge">
+                <div id="status-dot" class="status-dot"></div>
+                <span id="status-text" class="status-text">Sistema Parado</span>
+            </div>
+
+            <div class="button-group">
+                <label class="checkbox-wrapper">
+                    <input type="checkbox" id="region_recife" checked>
+                    <span>📍 Filtrar Grande Recife</span>
+                </label>
+
+                <button id="start" class="btn btn-primary">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    Iniciar Scanner
+                </button>
+
+                <button id="stop" class="btn btn-danger">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="6" y="4" width="4" height="16"></rect>
+                        <rect x="14" y="4" width="4" height="16"></rect>
+                    </svg>
+                    Parar
+                </button>
+            </div>
+        </div>
+
+        <div class="terminal" id="log">
+            <div style="opacity: 0.5; text-align: center; padding-top: 80px;">
+                > Aguardando logs do sistema...
+            </div>
+        </div>
+
+        <div class="deals-section">
+            <div class="section-header">
+                <h2 class="section-title">🔥 Ofertas Descobertas</h2>
+            </div>
+
+            <div id="deals-grid" class="deals-grid">
+                <div class="empty-state">
+                    <p>Nenhuma oferta encontrada ainda.</p>
+                    <p style="font-size: 0.9rem; margin-top: 10px;">Inicie o scanner para começar a buscar.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const log = document.getElementById('log');
+        const statusText = document.getElementById('status-text');
+        const statusDot = document.getElementById('status-dot');
+        const dealsGrid = document.getElementById('deals-grid');
+        let currentDeals = JSON.stringify([]);
+        let lastLogCount = 0;
+
+        // Auto-scroll control
+        let shouldAutoScroll = true;
+        log.addEventListener('scroll', () => {
+            const isAtBottom = log.scrollHeight - log.scrollTop === log.clientHeight;
+            shouldAutoScroll = isAtBottom;
+        });
+
+        function appendLogLine(msg) {
+            if (log.innerText.includes('Aguardando logs do sistema...')) log.innerText = '';
+
+            const line = document.createElement('div');
+            line.className = 'log-line';
+            line.textContent = `> ${msg}`;
+            log.appendChild(line);
+
+            if (shouldAutoScroll) {
+                log.scrollTop = log.scrollHeight;
+            }
+        }
+
+        document.getElementById('start').onclick = async () => {
+            const btn = document.getElementById('start');
+            try {
+                btn.disabled = true;
+                btn.style.opacity = '0.7';
+
+                const recife = document.getElementById('region_recife').checked;
+                const r = await fetch('/api/start', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ region_recife: recife })
+                });
+                const j = await r.json();
+                console.log('Start status:', j.status);
+
+                // Clear logs on start
+                log.innerHTML = '';
+                lastLogCount = 0;
+            } catch (e) {
+                console.error('Erro ao conectar', e);
+                alert('Erro ao conectar com o servidor');
+            } finally {
+                setTimeout(() => {
+                    btn.disabled = false;
+                    btn.style.opacity = '1';
+                }, 1000);
+            }
+        };
+
+        document.getElementById('stop').onclick = async () => {
+            try {
+                const r = await fetch('/api/stop', { method: 'POST' });
+                const j = await r.json();
+                console.log('Stop status:', j.status);
+            } catch (e) { console.error('Erro ao conectar', e); }
+        };
+
+        async function updateDeals() {
+            try {
+                const r = await fetch('/api/deals');
+                const deals = await r.json();
+                const newDealsStr = JSON.stringify(deals);
+
+                if (newDealsStr !== currentDeals) {
+                    currentDeals = newDealsStr;
+                    renderDeals(deals);
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function updateLogs() {
+            try {
+                const r = await fetch('/api/logs');
+                const logs = await r.json();
+
+                if (logs.length > lastLogCount) {
+                    const newLogs = logs.slice(lastLogCount);
+                    newLogs.forEach(l => appendLogLine(l));
+                    lastLogCount = logs.length;
+                } else if (logs.length < lastLogCount) {
+                    // Determine if reset happened
+                    lastLogCount = 0;
+                    log.innerHTML = '';
+                }
+            } catch (e) { }
+        }
+
+        function renderDeals(deals) {
+            dealsGrid.innerHTML = '';
+            if (!deals || deals.length === 0) {
+                dealsGrid.innerHTML = `
+                <div class="empty-state">
+                    <p>Nenhuma oferta encontrada ainda.</p>
+                    <p style="font-size: 0.9rem; margin-top: 10px;">O scanner está rodando...</p>
+                </div>`;
+                return;
+            }
+
+            deals.forEach(deal => {
+                const card = document.createElement('div');
+                card.className = 'deal-card';
+
+                const preco = deal.preco
+                    ? parseFloat(deal.preco).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+                    : 'R$ ???';
+
+                card.innerHTML = `
+                <div class="content">
+                    <span class="deal-site">${deal.site || 'Oferta'}</span>
+                    <div class="deal-title" title="${deal.titulo}">${deal.titulo}</div>
+                    <div class="deal-footer">
+                        <div class="deal-price">${preco}</div>
+                        <a href="${deal.link}" target="_blank" class="deal-link">Ver Link ↗</a>
+                    </div>
+                </div>
+            `;
+                dealsGrid.appendChild(card);
+            });
+        }
+
+        setInterval(async () => {
+            try {
+                const r = await fetch('/api/status');
+                const s = await r.json();
+
+                if (s.rodando) {
+                    statusText.textContent = 'Monitorando Ativo';
+                    statusDot.classList.add('active');
+                } else {
+                    statusText.textContent = 'Sistema Parado';
+                    statusDot.classList.remove('active');
+                }
+
+                updateDeals();
+                updateLogs();
+            } catch (e) { }
+        }, 1000);
+    </script>
+
+</body>
+
+</html>
